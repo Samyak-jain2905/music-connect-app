@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music Connect</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+</head>
+
+<body>
+
+    <!-- LOGIN SCREEN -->
+    <div id="login-view">
+        <div class="login-card">
+            <h1>🎵 Music Connect</h1>
+            <div class="input-group">
+                <label for="user">DISPLAY NAME</label>
+                <input id="user" type="text" placeholder="e.g. DJ Cool" value="User 1">
+            </div>
+            <div class="input-group">
+                <label for="room">ROOM CODE</label>
+                <input id="room" type="text" placeholder="e.g. party-room" value="Party Room">
+            </div>
+            <button class="btn btn-primary" onclick="joinRoom()" style="width: 100%; margin-top: 10px;">
+                Join Session
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN PLAYER SCREEN -->
+    <!-- MAIN PLAYER SCREEN -->
+    <div id="player-view" class="hidden">
+
+        <!-- MOBILE OVERLAY -->
+        <div id="overlay" class="overlay hidden" onclick="toggleMenu()"></div>
+
+        <!-- SIDEBAR -->
+        <div class="sidebar" id="sidebar">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2>Active Users</h2>
+                <button class="btn-icon mobile-only" onclick="toggleMenu()">✕</button>
+            </div>
+
+            <ul id="user-list" class="user-list">
+                <!-- Users injected here -->
+            </ul>
+
+            <div style="margin-top: 40px; border-top: 1px solid var(--glass-border); padding-top: 20px;">
+                <h2 style="display: flex; justify-content: space-between; align-items: center;">
+                    Library
+                    <button class="btn-icon" onclick="triggerUpload()" title="Upload Song" style="padding: 4px;">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
+                        </svg>
+                    </button>
+                </h2>
+                <ul id="song-list" class="user-list song-list">
+                    <!-- Songs injected here -->
+                </ul>
+                <input type="file" id="file-upload" accept="audio/*" hidden onchange="uploadSong()">
+            </div>
+        </div>
+
+        <!-- MAIN CONTENT (CHAT) -->
+        <div class="main-content">
+            <div class="header">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <button class="btn-icon mobile-only" onclick="toggleMenu()">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z" />
+                        </svg>
+                    </button>
+                    <div class="room-title" id="room-display">Unknown Room</div>
+                </div>
+                <button class="btn btn-primary" style="padding: 8px 16px; font-size: 11px;" onclick="leaveRoom()">
+                    Leave
+                </button>
+            </div>
+
+            <div id="chat-container" class="chat-container">
+                <div class="message system">Welcome to the room!</div>
+                <!-- Messages injected here -->
+            </div>
+
+            <div class="chat-input-area">
+                <input id="msg-input" type="text" placeholder="Type a message...">
+                <button class="btn-icon" onclick="sendMessage()">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- PLAYER BAR -->
+        <div class="player-bar">
+            <div class="song-info">
+                <div class="album-art">🎵</div>
+                <div class="track-details">
+                    <h4>Demo Track</h4>
+                    <p>Synced Audio</p>
+                </div>
+            </div>
+
+            <div class="player-controls">
+                <div class="buttons">
+                    <button class="btn-icon" onclick="togglePlay()" id="play-btn">
+                        <!-- Play Icon -->
+                        <svg viewBox="0 0 24 24" id="play-icon">
+                            <path d="M8 5v14l11-7z" />
+                        </svg>
+                        <!-- Pause Icon (Initially Hidden) -->
+                        <svg viewBox="0 0 24 24" id="pause-icon" class="hidden">
+                            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="progress-container">
+                    <span>0:00</span>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 0%"></div>
+                    </div>
+                    <span>3:45</span>
+                </div>
+            </div>
+
+            <div class="volume-controls">
+                <button class="btn-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" />
+                    </svg>
+                </button>
+                <input type="range" min="0" max="1" step="0.1" value="1" class="volume-slider"
+                    onchange="setVolume(this.value)">
+            </div>
+        </div>
+
+    </div>
+
+    <script src="/js/app.js"></script>
+</body>
+
+</html>
